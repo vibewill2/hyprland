@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
 import colorsys
+import os
 import subprocess
 import sys
-import os
-import tempfile
 from collections import defaultdict
 
 if len(sys.argv) != 2:
     raise SystemExit("uso: classify-wallpaper.py ARQUIVO")
 path = os.path.realpath(sys.argv[1])
-scratch = os.path.join(os.path.expanduser("~"), ".hermes", "cache", "scratch")
-fd, raw_path = tempfile.mkstemp(prefix="wallpaper-sample-", suffix=".rgb", dir=scratch)
-os.close(fd)
-cmd = ["magick", path, "-auto-orient", "-background", "#181825", "-alpha", "remove", "-alpha", "off", "-resize", "48x48!", "-depth", "8", f"RGB:{raw_path}"]
+
+cmd = [
+    "ffmpeg", "-v", "error", "-i", path,
+    "-filter_complex",
+    "color=c=0x181825:s=48x48[bg];"
+    "[0:v]scale=48:48:flags=bilinear,format=rgba[fg];"
+    "[bg][fg]overlay=shortest=1:format=auto,format=rgb24[out]",
+    "-map", "[out]", "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
+]
 try:
-    subprocess.run(cmd, stderr=subprocess.DEVNULL, timeout=20, check=True)
-    with open(raw_path, "rb") as f:
-        raw = f.read()
-except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
+    result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, check=True)
+    raw = result.stdout
+    if len(raw) != 48 * 48 * 3:
+        raise ValueError("amostra da imagem incompleta")
+except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, ValueError):
     raise SystemExit("não consegui ler essa imagem; escolha PNG, JPEG ou WebP")
-finally:
-    try:
-        os.unlink(raw_path)
-    except FileNotFoundError:
-        pass
 
 scores = defaultdict(float)
 for i in range(0, len(raw) - 2, 3):

@@ -21,7 +21,7 @@ window#waybar > box {
   padding: 0;
 }
 
-#custom-launcher, #clock, #network, #language, #hyprland-language,
+#custom-launcher, #clock, #custom-cava, #network, #language, #hyprland-language,
 #window, #hyprland-window, #pulseaudio, #mpris, #tray,
 #idle_inhibitor, #privacy, #system, #quick {
   background-color: alpha(@crust, 0.88);
@@ -92,6 +92,7 @@ window#waybar > box {
 
 #window, #hyprland-window { color: @subtext; }
 #clock { color: @text; padding: 0 13px; }
+#custom-cava { color: @teal; font-size: 15px; letter-spacing: 1px; padding: 0 10px; }
 #system, #quick { padding: 0 6px; }
 #system > box, #quick > box {
   background: transparent;

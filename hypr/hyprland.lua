@@ -396,5 +396,3 @@ hl.window_rule({
 })
 
 
-hl.curve("mola", { type = "spring", mass = 1.0, stiffness = 200, damping = 12 })
-hl.animation({ leaf = "windows", enabled = true, speed = 6, spring = "mola", style = "popin 80%" })

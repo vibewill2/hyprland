@@ -9,7 +9,7 @@
   "margin-right": 10,
 
   "modules-left": ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
-  "modules-center": ["clock"],
+  "modules-center": ["custom/cava", "clock"],
   "modules-right": ["group/system", "network", "hyprland/language", "mpris", "pulseaudio", "group/quick"],
 
   "custom/launcher": {
@@ -31,6 +31,13 @@
     "format": "{title}",
     "max-length": 42,
     "separate-outputs": true
+  },
+
+  "custom/cava": {
+    "exec": "python3 ~/.config/waybar/scripts/cava-waybar.py",
+    "return-type": "json",
+    "format": "{text}",
+    "restart-interval": 3
   },
 
   "clock": {
