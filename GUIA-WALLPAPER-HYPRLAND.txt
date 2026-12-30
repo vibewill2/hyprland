@@ -1,0 +1,87 @@
+GUIA — SELETOR DE WALLPAPER NO HYPRLAND
+
+O QUE ESTE CONJUNTO FAZ
+
+wallpaper-gallery.py mostra as imagens de ~/Imagens e permite abrir uma prévia. Ao clicar em “Aplicar wallpaper”, ela chama wallpaper-picker.sh. Esse script usa classify-wallpaper.py para escolher uma paleta pelas cores da imagem, grava o estado, atualiza as paletas do Waybar/Rofi e pede ao Hyprpaper para aplicar a imagem.
+
+classify-wallpaper.py não troca o wallpaper por conta própria: ele analisa uma amostra da imagem e imprime um perfil (mocha, aurora-grove, rose-dusk ou ember-horizon). Atualmente usa ffmpeg para ler a imagem; não precisa do ImageMagick nem de Pillow.
+
+DEPENDÊNCIAS
+
+No Arch Linux, instale os pacotes necessários com:
+
+    sudo pacman -S ffmpeg hyprland hyprpaper waybar gtk3 python-gobject gdk-pixbuf2 xdg-utils
+
+Para que serve cada um:
+- ffmpeg: decodifica e reduz a imagem para o classificador.
+- Python 3: executa os scripts.
+- gtk3, python-gobject e gdk-pixbuf2: galeria, prévia e leitura das imagens.
+- hyprland/hyprctl e hyprpaper: aplicação do fundo e atualização das bordas.
+- waybar: barra que será reiniciada após a troca.
+- xdg-utils: fornece xdg-open para o botão “Abrir pasta Imagens”.
+
+Não instale Pillow só para este classificador. O ImageMagick (comando magick) também não é mais necessário.
+
+ATENÇÃO AO PYTHON
+
+A galeria precisa do PyGObject (módulo gi). Use o Python do sistema, /usr/bin/python3. Em alguns terminais, python3 pode apontar para um ambiente virtual sem gi. O comando de abertura abaixo ajusta o PATH para preferir o Python do sistema.
+
+IMAGENS E CONFIGURAÇÃO
+
+- A galeria procura imagens diretamente em ~/Imagens (não procura em subpastas).
+- Formatos aceitos pela galeria: PNG, JPG, JPEG e WebP.
+- Evite vírgula no caminho/nome do arquivo: o script rejeita caminhos com vírgula por causa do formato do comando do Hyprpaper.
+- O monitor configurado no script é HDMI-A-1. Esse é o nome do monitor ativo encontrado nesta máquina. Se mudar de monitor, ajuste MONITOR em ~/.config/waybar/scripts/wallpaper-picker.sh.
+- Os quatro arquivos de paleta precisam existir em ~/.config/waybar/palettes/ e ~/.config/rofi/themes/: mocha, aurora-grove, rose-dusk e ember-horizon.
+- O Hyprpaper precisa estar rodando na sessão do Hyprland antes de aplicar. Confira com: hyprctl hyprpaper listactive
+- O script também possui perfis padrão que esperam imagens em ~/.local/share/wallpapers/ com estes nomes: mocha-orbit.png, aurora-grove.png, rose-dusk.png e ember-horizon.png. Essa pasta não estava presente quando este guia foi criado. A seleção de imagens pela galeria usa ~/Imagens e não depende desses arquivos; os modos --set-profile e o fallback de --apply-current dependem deles.
+- O estado da seleção fica em ~/.local/state/desktop-theme e ~/.local/state/desktop-wallpaper.
+
+COMO ABRIR A GALERIA
+
+No terminal, execute:
+
+    env PATH=/usr/bin:/bin "$HOME/.config/waybar/scripts/wallpaper-picker.sh"
+
+Depois escolha uma imagem, clique em “Pré-visualizar” e então “Aplicar wallpaper”. A prévia sozinha não troca o fundo.
+
+A galeria também pode abrir uma imagem direto em prévia (sem aplicar):
+
+    env PATH=/usr/bin:/bin /usr/bin/python3 "$HOME/.config/waybar/scripts/wallpaper-gallery.py" --preview "$HOME/Imagens/ARQUIVO.jpg"
+
+O comando para aplicar diretamente um arquivo, sem abrir a galeria, é:
+
+    "$HOME/.config/waybar/scripts/wallpaper-picker.sh" --apply-file "$HOME/Imagens/ARQUIVO.jpg"
+
+Esse comando altera o wallpaper e as paletas da sessão atual.
+
+BOTÃO OPCIONAL NO WAYBAR
+
+A configuração ativa do Waybar em ~/.config/waybar/config.jsonc não chama atualmente o seletor de wallpaper. Para adicionar um botão:
+
+1. Inclua "custom/wallpaper" na lista "modules-right".
+2. Dentro do objeto principal do JSONC, adicione:
+
+    "custom/wallpaper": {
+      "format": "",
+      "tooltip": "Escolher wallpaper",
+      "on-click": "env PATH=/usr/bin:/bin /home/vibewill/.config/waybar/scripts/wallpaper-picker.sh"
+    }
+
+3. Salve e reinicie o Waybar:
+
+    pkill -x waybar
+    env PATH=/usr/bin:/bin waybar -c "$HOME/.config/waybar/config.jsonc" -s "$HOME/.config/waybar/style.css" >/dev/null 2>&1 &
+
+VERIFICAÇÃO DE DEPENDÊNCIAS
+
+    /usr/bin/python3 -c 'import gi; gi.require_version("Gtk", "3.0"); from gi.repository import Gtk, GdkPixbuf; print("GTK OK")'
+    ffmpeg -version
+    hyprctl monitors
+    hyprctl hyprpaper listactive
+
+Se a galeria não abrir, rode o comando de abertura pelo terminal para ver o erro. Se a imagem não aplicar, confirme que o Hyprpaper está ativo, que o arquivo existe e que o nome do monitor em wallpaper-picker.sh corresponde ao retorno de hyprctl monitors.
+
+O QUE FOI CORRIGIDO E TESTADO
+
+O classificador chamava o comando magick, que não está instalado nesta máquina. Ele foi alterado para usar ffmpeg e a correção foi sincronizada entre o arquivo-fonte ~/hyprland/waybar/scripts/classify-wallpaper.py e o arquivo ativo ~/.config/waybar/scripts/classify-wallpaper.py. Foram testados os quatro perfis de cor, imagem neutra, imagem transparente e entrada inválida. A troca final do wallpaper não foi executada durante esses testes.
