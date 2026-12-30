@@ -23,6 +23,27 @@ profile_wallpaper() {
   esac
 }
 
+waybar_pids() {
+  # No NixOS o wrapper do waybar roda com comm ".waybar-wrapped", então
+  # `pkill -x waybar` não casa. O argv começa com "waybar", então casamos por ele.
+  pgrep -u "$(id -u)" -f '^waybar([[:space:]]|$)' || true
+}
+
+restart_waybar() {
+  local pid
+  for pid in $(waybar_pids); do
+    kill "$pid" 2>/dev/null || true
+  done
+  for _ in {1..20}; do
+    if [[ -z "$(waybar_pids)" ]]; then break; fi
+    sleep 0.1
+  done
+  pkill -u "$(id -u)" -f 'cava-waybar\.py' 2>/dev/null || true
+  pkill -u "$(id -u)" -f 'cava -p .*waybar-cava-' 2>/dev/null || true
+  setsid -f waybar -c "$WAYBAR_DIR/config.jsonc" -s "$WAYBAR_DIR/style.css" \
+    >/dev/null 2>&1 </dev/null
+}
+
 if [[ "$ACTION" == "--apply-current" ]]; then
   for _ in {1..30}; do
     if hyprctl hyprpaper listactive >/dev/null 2>&1; then break; fi
@@ -67,7 +88,5 @@ hyprctl hyprpaper wallpaper "$MONITOR,$wallpaper,cover" >/dev/null
 hyprctl eval "hl.config({ general = { col = { active_border = { colors = {'rgba(${accent1}ee)', 'rgba(${accent2}ee)'}, angle = 45 }, inactive_border = 'rgba(${inactive}aa)' } } })" >/dev/null
 
 if [[ "$ACTION" != "--apply-current" ]]; then
-  pkill -x waybar 2>/dev/null || true
-  sleep 0.25
-  waybar -c "$WAYBAR_DIR/config.jsonc" -s "$WAYBAR_DIR/style.css" >/dev/null 2>&1 &
+  restart_waybar
 fi

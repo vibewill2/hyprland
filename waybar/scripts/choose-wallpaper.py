@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 import os
 import sys
+
+from gtk_runtime import ensure_gtk_runtime
+
+ensure_gtk_runtime()
+
 import gi
 
 gi.require_version("Gtk", "3.0")

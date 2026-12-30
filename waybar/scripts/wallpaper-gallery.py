@@ -4,6 +4,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+from gtk_runtime import ensure_gtk_runtime
+
+ensure_gtk_runtime()
+
 import gi
 
 gi.require_version("Gtk", "3.0")
@@ -13,9 +17,12 @@ from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
 HOME = Path.home()
 IMAGE_DIR = HOME / "Imagens"
+WALL_DIR = HOME / ".local/share/wallpapers"
+IMAGE_DIRS = [IMAGE_DIR, WALL_DIR]
 SCRIPT = HOME / ".config/waybar/scripts/wallpaper-picker.sh"
 STATE_PROFILE = HOME / ".local/state/desktop-theme"
-IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+for directory in IMAGE_DIRS:
+    directory.mkdir(parents=True, exist_ok=True)
 
 ACCENTS = {
     "mocha": "#89b4fa",
@@ -158,7 +165,7 @@ title = Gtk.Label(label="Escolha seu papel de parede", xalign=0)
 title.get_style_context().add_class("title")
 subtitle = Gtk.Label(label="Abra uma prévia em tela cheia e aplique só quando gostar.", xalign=0)
 subtitle.get_style_context().add_class("subtitle")
-folder = Gtk.Label(label=str(IMAGE_DIR), xalign=0)
+folder = Gtk.Label(label=" • ".join(str(d) for d in IMAGE_DIRS), xalign=0)
 folder.get_style_context().add_class("folder-label")
 text_box.pack_start(title, False, False, 0)
 text_box.pack_start(subtitle, False, False, 0)
@@ -185,8 +192,13 @@ root.pack_start(scroll, True, True, 0)
 
 extensions = {".png", ".jpg", ".jpeg", ".webp"}
 images = sorted(
-    (p.resolve() for p in IMAGE_DIR.iterdir() if p.is_file() and p.suffix.lower() in extensions),
-    key=lambda p: p.name.casefold(),
+    {
+        p.resolve()
+        for directory in IMAGE_DIRS
+        for p in directory.iterdir()
+        if p.is_file() and p.suffix.lower() in extensions
+    },
+    key=lambda p: (p.parent != IMAGE_DIR, p.name.casefold()),
 )
 if not images:
     empty = Gtk.Label(label="Nenhuma imagem encontrada. Adicione PNG, JPEG ou WebP em ~/Imagens.")

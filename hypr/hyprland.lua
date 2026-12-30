@@ -396,3 +396,7 @@ hl.window_rule({
 })
 
 
+
+
+hl.config({ decoration = { wobble = { enabled = true } } })
+
