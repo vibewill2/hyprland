@@ -37,7 +37,7 @@ hl.monitor({
 
 -- Set programs that you use
 local terminal    = "kitty"
-local fileManager = "dolphin"
+local fileManager = "nemo"
 local menu        = "rofi -show drun"
 
 
@@ -47,13 +47,41 @@ local menu        = "rofi -show drun"
 
 -- See https://wiki.hypr.land/configuring/core/autostart/
 
--- Start the bar and wallpaper daemon with the session.
+-- Start the bar and wallpaper daemon (awww-daemon, launched by --apply-current) with the session.
 hl.on("hyprland.start", function ()
-  hl.exec_cmd("hyprpaper")
   hl.exec_cmd("waybar")
   hl.exec_cmd("/home/vibewill/.config/waybar/scripts/wallpaper-picker.sh --apply-current")
 end)
 
+
+-------------------------------
+---- PLUGINS (VISÃO GERAL) ----
+-------------------------------
+
+-- ScrollOverview: visão geral estilo niri (faixa horizontal de workspaces).
+-- Compilado contra os headers do Hyprland 0.57.2 em ~/hyprland/plugins
+-- (recompilar com: cd ~/hyprland/plugins && nix-build)
+hl.plugin.load("/home/vibewill/hyprland/plugins/result/lib/libscrolloverview.so")
+
+-- O plugin registra suas opções após o primeiro carregamento; aplicamos assim
+-- que estiver disponível (evita erro de "unknown config key" no boot).
+if hl.get_config("plugin:scrolloverview:layout") then
+    hl.config({
+        plugin = {
+            scrolloverview = {
+                layout        = "horizontal", -- workspaces lado a lado, como no niri
+                scale         = 0.45,         -- tamanho das prévias na visão geral
+                workspace_gap = 60,
+                wallpaper     = 2,
+                blur          = true,
+                shadow        = {
+                    enabled = true,
+                    range   = 30,
+                },
+            },
+        },
+    })
+end
 
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----
@@ -294,6 +322,10 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("/home/vibewill/.config/waybar/scripts/wallpaper-picker.sh"))
+-- Visão geral estilo niri (SUPER + O abre/fecha)
+hl.bind(mainMod .. " + O", function()
+    hl.plugin.scrolloverview.overview("toggle")
+end, { submap_universal = true, description = "Visão geral (estilo niri)" })
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
@@ -372,10 +404,10 @@ hl.window_rule({
 
 hl.window_rule({
     name  = "float-wallpaper-gallery",
-    match = { class = "^wallpaper-gallery\\.py$", title = "^Papel de parede$" },
+    match = { class = "^wallpaper-picker\\.(py|sh)$", title = "^Papel de parede$" },
     float = true,
     center = true,
-    size = { 1180, 790 },
+    size = { 900, 620 },
 })
 
 -- Layer rules also return a handle.
