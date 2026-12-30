@@ -1,0 +1,125 @@
+// Waybar — Catppuccin Mocha Glass
+{
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "spacing": 4,
+  "margin-top": 6,
+  "margin-left": 10,
+  "margin-right": 10,
+
+  "modules-left": ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
+  "modules-center": ["clock"],
+  "modules-right": ["group/system", "network", "hyprland/language", "mpris", "pulseaudio", "group/quick"],
+
+  "custom/launcher": {
+    "format": "",
+    "tooltip": "Aplicativos • Super + Espaço",
+    "on-click": "rofi -show drun",
+    "on-click-right": "rofi -show run"
+  },
+
+  "hyprland/workspaces": {
+    "format": "{id}",
+    "on-click": "activate",
+    "on-scroll-up": "e+1",
+    "on-scroll-down": "e-1",
+    "persistent-workspaces": {"*": 5}
+  },
+
+  "hyprland/window": {
+    "format": "{title}",
+    "max-length": 42,
+    "separate-outputs": true
+  },
+
+  "clock": {
+    "format": "{:%a, %d %b  •  %H:%M}",
+    "tooltip-format": "<big>{:%A, %d de %B de %Y}</big>",
+    "interval": 1,
+    "calendar": {
+      "mode": "month",
+      "mode-mon-col": 3,
+      "format": {
+        "months": "<span color='#89b4fa'>{}</span>",
+        "days": "<span color='#cdd6f4'>{}</span>",
+        "weeks": "<span color='#6c7086'>{}</span>",
+        "today": "<span color='#1e1e2e' background='#89b4fa'>{}</span>"
+      },
+      "on-scroll-up": "next",
+      "on-scroll-down": "prev",
+      "on-click": "next"
+    }
+  },
+
+  "group/system": {
+    "orientation": "horizontal",
+    "modules": ["cpu", "memory", "disk"]
+  },
+  "cpu": {"format": "CPU {usage}%", "tooltip-format": "CPU: {usage}%", "interval": 2},
+  "memory": {"format": "RAM {percentage}%", "tooltip-format": "Memória RAM: {used} / {total} ({percentage}%)", "interval": 5},
+  "disk": {"paths": ["/"], "format": "DISCO {percentage_used}%", "tooltip-format": "Disco: {used} / {total} em {path} ({percentage_used}% usado)", "interval": 30},
+
+  "network": {
+    "format-ethernet": " {ipaddr}",
+    "format-wifi": " {essid} ({signalStrength}%)",
+    "format-disconnected": " Offline",
+    "tooltip-format-ethernet": "Rede cabeada • {ifname}\nIP: {ipaddr}",
+    "tooltip-format-wifi": "Wi-Fi • {essid} ({signalStrength}%)",
+    "tooltip-format-disconnected": "Sem conexão",
+    "interval": 10
+  },
+
+  "hyprland/language": {
+    "format": "{}",
+    "format-icons": {"br": "PT", "us": "EN"}
+  },
+
+  "mpris": {
+    "format": "♪ {artist} — {title}",
+    "format-paused": "♪ {artist} — {title}",
+    "format-stopped": "",
+    "tooltip-format": "{title}\n{artist} • {album}",
+    "max-length": 32,
+    "interval": 2
+  },
+
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": " Mudo",
+    "format-icons": ["", "", ""],
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+    "tooltip-format": "Volume {volume}%"
+  },
+
+  "group/quick": {
+    "orientation": "horizontal",
+    "modules": ["tray", "idle_inhibitor", "privacy", "custom/screenshot", "custom/settings", "custom/power"]
+  },
+  "tray": {"spacing": 8},
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {"activated": "", "deactivated": ""},
+    "tooltip": "Inibir suspensão",
+    "on-click": "toggle"
+  },
+  "privacy": {"tooltip": "Permissões de privacidade ativas"},
+  "custom/screenshot": {
+    "format": "",
+    "tooltip": "Captura de tela • Print",
+    "on-click": "~/.config/waybar/scripts/screenshot.sh",
+    "on-click-right": "~/.config/waybar/scripts/screenshot.sh full"
+  },
+  "custom/settings": {
+    "format": "",
+    "tooltip": "Aplicativos e ajustes",
+    "on-click": "rofi -show drun -filter settings"
+  },
+  "custom/power": {
+    "format": "",
+    "tooltip": "Menu de energia",
+    "on-click": "~/.config/waybar/scripts/power-menu.sh"
+  }
+}

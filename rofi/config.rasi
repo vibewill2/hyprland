@@ -1,0 +1,15 @@
+/* Configuração principal do Rofi — tema Catppuccin Mocha Glass */
+configuration {
+  modi:                 "drun,run,window";
+  font:                 "Source Sans Pro 13";
+  icon-theme:           "Adwaita";
+  show-icons:           true;
+  drun-display-format:  "{name}";
+  display-drun:         "Aplicativos";
+  display-run:          "Comandos";
+  display-window:       "Janelas";
+  location:             0;
+  fixed-height:         false;
+}
+
+@theme "~/.config/rofi/themes/current.rasi"

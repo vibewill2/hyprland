@@ -1,0 +1,143 @@
+/* Colors are swapped by wallpaper-picker.sh */
+@import url("palette.css");
+
+* {
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  font-family: "Source Sans Pro", "Adwaita Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: @text;
+}
+
+window#waybar {
+  background: transparent;
+  color: @text;
+}
+
+window#waybar > box {
+  margin: 0;
+  padding: 0;
+}
+
+#custom-launcher, #clock, #network, #language, #hyprland-language,
+#window, #hyprland-window, #pulseaudio, #mpris, #tray,
+#idle_inhibitor, #privacy, #system, #quick {
+  background-color: alpha(@crust, 0.88);
+  border: 1px solid alpha(@text, 0.10);
+  border-radius: 10px;
+  margin: 0 3px;
+  padding: 0 9px;
+}
+
+#custom-launcher:hover, #pulseaudio:hover, #network:hover, #clock:hover,
+#custom-screenshot:hover, #custom-settings:hover, #custom-power:hover {
+  background-color: alpha(@surface, 0.96);
+  border-color: alpha(@blue, 0.45);
+}
+
+#custom-launcher, #network, #pulseaudio,
+#idle_inhibitor, #privacy, #custom-screenshot, #custom-settings, #custom-power {
+  font-family: "Font Awesome 7 Free", "Font Awesome 6 Free", sans-serif;
+  font-weight: 900;
+  font-size: 14px;
+}
+
+#custom-launcher {
+  color: @blue;
+  font-size: 15px;
+  padding: 0 12px;
+}
+#custom-launcher:hover { color: @lavender; }
+
+#workspaces, #hyprland-workspaces {
+  background-color: alpha(@crust, 0.88);
+  border: 1px solid alpha(@text, 0.10);
+  border-radius: 10px;
+  margin: 0 3px;
+  padding: 2px 4px;
+}
+
+#workspaces button, #hyprland-workspaces button {
+  color: @muted;
+  background: transparent;
+  border-radius: 8px;
+  min-width: 22px;
+  min-height: 22px;
+  margin: 0 1px;
+  padding: 0 2px;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+#workspaces button.occupied, #hyprland-workspaces button.occupied {
+  color: @subtext;
+  background-color: alpha(@blue, 0.10);
+}
+#workspaces button.visible, #hyprland-workspaces button.visible {
+  color: @blue;
+  background-color: alpha(@blue, 0.17);
+}
+#workspaces button.active, #hyprland-workspaces button.active {
+  color: @crust;
+  background-image: linear-gradient(135deg, @blue, @teal);
+}
+#workspaces button.urgent, #hyprland-workspaces button.urgent {
+  color: @crust;
+  background-color: @red;
+}
+#workspaces button:hover, #hyprland-workspaces button:hover {
+  color: @text;
+  background-color: @surface;
+}
+
+#window, #hyprland-window { color: @subtext; }
+#clock { color: @text; padding: 0 13px; }
+#system, #quick { padding: 0 6px; }
+#system > box, #quick > box {
+  background: transparent;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+#system > box > *, #quick > box > * {
+  background: transparent;
+  border: none;
+  margin: 0;
+  padding: 0 4px;
+  color: @subtext;
+}
+#cpu, #memory, #disk {
+  color: @teal;
+  font-family: "Source Sans Pro", "Adwaita Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0 7px;
+}
+#network { color: @green; }
+#network.disconnected { color: @red; }
+#language, #hyprland-language { color: @lavender; font-size: 11px; padding: 0 10px; }
+#mpris { color: @teal; }
+#pulseaudio { color: @blue; }
+#pulseaudio.muted { color: @red; }
+#idle_inhibitor { color: @muted; }
+#idle_inhibitor.activated { color: @yellow; }
+#privacy { color: @red; }
+#tray { padding: 0 4px; }
+#tray > .passive { opacity: 0.65; }
+#custom-screenshot, #custom-settings, #custom-power { padding: 0 6px; }
+#custom-screenshot { color: @teal; }
+#custom-settings { color: @lavender; }
+#custom-power { color: @red; }
+#custom-screenshot:hover, #custom-settings:hover, #custom-power:hover {
+  color: @text;
+  background-color: alpha(@blue, 0.16);
+  border-radius: 8px;
+}
+
+tooltip {
+  background-color: alpha(@mantle, 0.98);
+  border: 1px solid alpha(@blue, 0.36);
+  border-radius: 10px;
+  color: @text;
+  padding: 8px 12px;
+}

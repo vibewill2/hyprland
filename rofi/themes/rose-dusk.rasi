@@ -1,0 +1,20 @@
+* {
+  background-color: #180d18;
+  text-color: #f4dce8;
+  accent: #e0a4d4;
+  muted: #907187;
+  surface: #483044;
+  border-color: #65445e;
+}
+window { width: 620px; location: center; anchor: center; border: 1px; border-color: @border-color; border-radius: 16px; background-color: #241523; padding: 18px; }
+mainbox { background-color: transparent; children: [ inputbar, listview ]; spacing: 10px; }
+inputbar { background-color: #301f31; border: 1px; border-color: @border-color; border-radius: 10px; padding: 9px 12px; spacing: 10px; children: [ prompt, entry ]; }
+prompt { text-color: @accent; }
+entry { text-color: #f4dce8; placeholder: "Digite para filtrar..."; placeholder-color: @muted; }
+listview { columns: 1; lines: 9; fixed-height: false; scrollbar: true; spacing: 4px; background-color: transparent; }
+element { padding: 8px 12px; border-radius: 9px; background-color: transparent; text-color: #f4dce8; }
+element selected.normal { background-color: @surface; text-color: @accent; }
+element selected.active { background-color: @surface; text-color: @accent; }
+element-icon { size: 24px; background-color: transparent; }
+element-text { background-color: transparent; text-color: inherit; }
+scrollbar { handle-color: @accent; }
